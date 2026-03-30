@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shot List for Free by Inwood Park Productions</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inconsolata:wght@300;400;500&display=swap');
+
+:root {
+  --ink: #0d0d0f;
+  --paper: #f5f3ee;
+  --card: #ffffff;
+  --rule: #ddd9d0;
+  --accent: #c84b2f;
+  --accent2: #e8a020;
+  --ghost: #8a8680;
+  --highlight-bg: rgba(200, 75, 47, 0.12);
+  --highlight-border: #c84b2f;
+  --shot-A: #c84b2f;
+  --shot-B: #2f7bc8;
+  --shot-C: #2fa882;
+  --shot-D: #9b2fc8;
+  --shot-E: #c8a02f;
+  --sidebar-w: 380px;
+  --topbar-h: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ── */
+#topbar {
+  height: var(--topbar-h);
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+}
+
+.logo {
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.logo span { color: var(--accent); }
+
+.topbar-sep { flex: 1; }
+
+.tb-btn {
+  background: none;
+  border: 1px solid #333;
+  color: #aaa;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tb-btn:hover { border-color: #666; color: #fff; }
+.tb-btn.accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.tb-btn.accent:hover { opacity: 0.88; }
+.tb-btn.accent2 {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  color: var(--ink);
+}
+.tb-btn.accent2:hover { opacity: 0.88; }
+
+#shot-count-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+}
+
+/* ── MAIN LAYOUT ── */
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SCRIPT PANEL ── */
+#script-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--rule);
+}
+
+#script-toolbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+#script-toolbar h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost);
+}
+
+.small-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ghost);
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+.small-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+#script-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 60px;
+  background: var(--paper);
+}
+#script-scroll::-webkit-scrollbar { width: 6px; }
+#script-scroll::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+/* Drop zone */
+#drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  text-align: center;
+  pointer-events: all;
+}
+
+#drop-zone.drag-over { background: rgba(200,75,47,0.05); }
+
+.drop-icon {
+  width: 64px;
+  height: 64px;
+  border: 2px dashed var(--rule);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ghost);
+  transition: all 0.2s;
+}
+#drop-zone.drag-over .drop-icon { border-color: var(--accent); color: var(--accent); }
+
+.drop-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+.drop-sub { font-size: 13px; color: var(--ghost); max-width: 320px; line-height: 1.6; }
+
+.drop-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+
+.file-input { display: none; }
+
+/* Script text */
+#script-body {
+  display: none;
+  font-family: 'Inconsolata', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  user-select: text;
+  position: relative;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* Screenplay element styles */
+.sl-scene {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 24px;
+  margin-bottom: 6px;
+  color: #111;
+  padding: 4px 6px;
+  border-left: 3px solid var(--accent);
+  background: rgba(200,75,47,0.04);
+  border-radius: 0 3px 3px 0;
+}
+.sl-action {
+  margin: 6px 0;
+  line-height: 1.6;
+  color: #222;
+}
+.sl-character {
+  margin-top: 16px;
+  margin-bottom: 0;
+  margin-left: 35%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #111;
+}
+.sl-paren {
+  margin-left: 27%;
+  margin-right: 27%;
+  color: var(--ghost);
+  font-style: italic;
+  margin-bottom: 0;
+}
+.sl-dialogue {
+  margin-left: 20%;
+  margin-right: 15%;
+  margin-top: 2px;
+  line-height: 1.6;
+}
+.sl-transition {
+  text-align: right;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ghost);
+  margin: 14px 0 6px;
+  font-size: 12px;
+}
+.sl-blank { height: 8px; }
+.sl-page-break {
+  border: none;
+  border-top: 1px dashed var(--rule);
+  margin: 20px 0;
+  opacity: 0.5;
+}
+
+/* Shot highlight spans */
+.shot-mark {
+  border-radius: 2px;
+  padding: 1px 0;
+  cursor: pointer;
+  position: relative;
+  transition: opacity 0.15s;
+}
+.shot-mark:hover { opacity: 0.8; }
+.shot-mark::after {
+  content: attr(data-shot-num);
+  position: absolute;
+  top: -10px;
+  left: 0;
+  font-family: 'Syne', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Instruction bar */
+#instruction-bar {
+  display: none;
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* ── SHOT PANEL ── */
+#shot-panel {
+  width: var(--sidebar-w);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#shot-panel-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+
+#shot-panel-header h2 {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+#shot-panel-header p {
+  font-size: 11px;
+  color: var(--ghost);
+  line-height: 1.5;
+}
+
+/* Tab bar */
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+.tab {
+  flex: 1;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Shot form */
+#shot-form-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+#shot-form-wrap::-webkit-scrollbar { width: 4px; }
+#shot-form-wrap::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.form-section {
+  margin-bottom: 16px;
+}
+.form-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.field {
+  margin-bottom: 10px;
+}
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ghost);
+  margin-bottom: 4px;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: 'Inconsolata', monospace;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  transition: border-color 0.15s;
+  appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.field textarea { resize: vertical; min-height: 60px; }
+
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8680'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+.field-row { display: flex; gap: 8px; }
+.field-row .field { flex: 1; }
+
+/* Quote fields */
+.quote-field {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: 'Inconsolata', monospace;
+  font-size: 12px;
+  color: var(--ghost);
+  min-height: 44px;
+  font-style: italic;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.quote-field.has-text { color: var(--ink); font-style: normal; }
+
+/* Color picker for shot */
+.color-picker { display: flex; gap: 6px; margin-top: 4px; }
+.color-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.1s;
+}
+.color-dot:hover { transform: scale(1.15); }
+.color-dot.selected { border-color: var(--ink); }
+
+/* Form actions */
+.form-actions {
+  padding: 12px 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Shot list tab */
+#shot-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  display: none;
+}
+#shot-list-wrap::-webkit-scrollbar { width: 4px; }
+#shot-list-wrap::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.shot-item {
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+.shot-item:hover { background: var(--paper); }
+.shot-item.active { background: rgba(200,75,47,0.06); }
+
+.shot-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.shot-num-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  color: #fff;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.shot-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shot-del {
+  background: none;
+  border: none;
+  color: var(--ghost);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: color 0.1s;
+}
+.shot-del:hover { color: var(--accent); }
+
+.shot-item-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.meta-pill {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ghost);
+  padding: 2px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+
+.shot-item-quote {
+  font-family: 'Inconsolata', monospace;
+  font-size: 11px;
+  color: var(--ghost);
+  margin-top: 6px;
+  font-style: italic;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--ghost);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.empty-state strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+
+/* Paste modal */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(13,13,15,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.active { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: 8px;
+  width: 640px;
+  max-width: 95vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ghost); padding: 0 4px; }
+.modal-body { flex: 1; overflow: hidden; padding: 16px 24px; }
+.modal-body textarea {
+  width: 100%;
+  height: 300px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: 'Inconsolata', monospace;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 4px;
+  resize: none;
+}
+.modal-body textarea:focus { outline: none; border-color: var(--accent); }
+.modal-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Selection tooltip */
+#sel-tooltip {
+  display: none;
+  position: fixed;
+  background: var(--ink);
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 20px;
+  z-index: 100;
+  cursor: pointer;
+  pointer-events: all;
+  transition: opacity 0.1s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+}
+#sel-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: none;
+  border-top-color: var(--ink);
+}
+
+/* Draggable separator */
+#drag-handle {
+  width: 4px;
+  background: var(--rule);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+#drag-handle:hover { background: var(--accent); }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">Shot List for Free<span style="display:block;font-size:9px;font-weight:400;color:#888;letter-spacing:0.05em;margin-top:1px;">by Inwood Park Productions</span></div>
+  <div id="instruction-label" style="font-size:12px;color:#888;letter-spacing:0.04em">Upload a script to begin</div>
+  <div class="topbar-sep"></div>
+  <span id="shot-count-badge" style="display:none">0 Shots</span>
+  <button class="tb-btn" onclick="openPasteModal()">Paste Script</button>
+  <button class="tb-btn" onclick="document.getElementById('file-upload').click()">Upload File</button>
+  <button class="tb-btn accent2" onclick="exportCSV()" id="btn-csv" style="display:none">Export CSV</button>
+  <button class="tb-btn accent" onclick="exportXLSX()" id="btn-xlsx" style="display:none">Export XLSX</button>
+  <button class="tb-btn" onclick="exportLocationsXLSX()" id="btn-locations" style="display:none" title="Export unique locations from script">Export Locations</button>
+  <input type="file" id="file-upload" class="file-input" accept=".txt,.fountain,.fdx,.scriptforge,.pdf" onchange="handleFileUpload(event)">
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SCRIPT PANEL -->
+  <div id="script-panel">
+    <div id="instruction-bar">✦ Select text in the script, then click "Mark as Shot" to annotate it</div>
+    <div id="script-scroll">
+      <!-- DROP ZONE -->
+      <div id="drop-zone">
+        <div class="drop-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="12" x2="12" y2="18"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="drop-title">Drop your script here</div>
+        <div class="drop-sub">Supports .pdf, .txt, .fountain, .fdx files — or paste your script text directly</div>
+        <div class="drop-actions">
+          <button class="tb-btn accent" onclick="document.getElementById('file-upload').click()">Upload File</button>
+          <button class="tb-btn" onclick="openPasteModal()">Paste Text</button>
+        </div>
+      </div>
+      <!-- SCRIPT BODY -->
+      <div id="script-body"></div>
+    </div>
+  </div>
+
+  <!-- DRAG HANDLE -->
+  <div id="drag-handle"></div>
+
+  <!-- SHOT PANEL -->
+  <div id="shot-panel">
+    <div id="shot-panel-header">
+      <h2>Shot Annotations</h2>
+      <p>Select script text, then fill in shot details and save to build your shot list.</p>
+    </div>
+    <div class="tab-bar">
+      <div class="tab active" id="tab-form" onclick="switchTab('form')">New Shot</div>
+      <div class="tab" id="tab-list" onclick="switchTab('list')">Shot List</div>
+      <div class="tab" id="tab-locs" onclick="switchTab('locs')">Locations</div>
+    </div>
+
+    <!-- FORM TAB -->
+    <div id="shot-form-wrap">
+      <!-- Selected text -->
+      <div class="form-section">
+        <div class="form-section-title">Script Reference</div>
+        <div class="field">
+          <label>Start Quote</label>
+          <div class="quote-field" id="start-quote">Select text in the script to set this…</div>
+        </div>
+        <div class="field">
+          <label>End Quote</label>
+          <div class="quote-field" id="end-quote">Select text in the script to set this…</div>
+        </div>
+      </div>
+
+      <!-- Shot identity -->
+      <div class="form-section">
+        <div class="form-section-title">Shot Identity</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Scene #</label>
+            <input type="text" id="f-scene" placeholder="1A">
+          </div>
+          <div class="field">
+            <label>Shot #</label>
+            <input type="text" id="f-shot-num" placeholder="1">
+          </div>
+        </div>
+        <div class="field">
+          <label>Shot Name / Description</label>
+          <input type="text" id="f-name" placeholder="e.g. Opening wide — city at dawn">
+        </div>
+        <div class="field">
+          <label>Color Tag</label>
+          <div class="color-picker">
+            <div class="color-dot selected" style="background:var(--shot-A)" data-color="A" onclick="selectColor('A')"></div>
+            <div class="color-dot" style="background:var(--shot-B)" data-color="B" onclick="selectColor('B')"></div>
+            <div class="color-dot" style="background:var(--shot-C)" data-color="C" onclick="selectColor('C')"></div>
+            <div class="color-dot" style="background:var(--shot-D)" data-color="D" onclick="selectColor('D')"></div>
+            <div class="color-dot" style="background:var(--shot-E)" data-color="E" onclick="selectColor('E')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera -->
+      <div class="form-section">
+        <div class="form-section-title">Camera</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Shot Type</label>
+            <select id="f-shot-type">
+              <option value="">—</option>
+              <optgroup label="Wide">
+                <option>Extreme Wide Shot (EWS)</option>
+                <option>Wide Shot (WS)</option>
+                <option>Full Shot (FS)</option>
+              </optgroup>
+              <optgroup label="Medium">
+                <option>Medium Wide Shot (MWS)</option>
+                <option>Medium Shot (MS)</option>
+                <option>Medium Close-Up (MCU)</option>
+              </optgroup>
+              <optgroup label="Close">
+                <option>Close-Up (CU)</option>
+                <option>Extreme Close-Up (ECU)</option>
+                <option>Insert</option>
+              </optgroup>
+              <optgroup label="Angle">
+                <option>Over-the-Shoulder (OTS)</option>
+                <option>Point of View (POV)</option>
+                <option>Two Shot</option>
+                <option>Ensemble / Group</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label>Angle</label>
+            <select id="f-angle">
+              <option value="">—</option>
+              <option>Eye Level</option>
+              <option>Low Angle</option>
+              <option>High Angle</option>
+              <option>Bird's Eye / Overhead</option>
+              <option>Dutch Angle</option>
+              <option>Worm's Eye</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Lens (mm)</label>
+            <select id="f-lens">
+              <option value="">—</option>
+              <option>14mm</option>
+              <option>18mm</option>
+              <option>24mm</option>
+              <option>28mm</option>
+              <option>35mm</option>
+              <option>40mm</option>
+              <option>50mm</option>
+              <option>75mm</option>
+              <option>85mm</option>
+              <option>100mm</option>
+              <option>135mm</option>
+              <option>200mm</option>
+              <option>300mm</option>
+              <option>Zoom (variable)</option>
+              <option>Anamorphic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Camera Move</label>
+            <select id="f-move">
+              <option value="">—</option>
+              <option>Static</option>
+              <option>Pan Left</option>
+              <option>Pan Right</option>
+              <option>Tilt Up</option>
+              <option>Tilt Down</option>
+              <option>Dolly In</option>
+              <option>Dolly Out</option>
+              <option>Dolly Left / Right</option>
+              <option>Tracking / Follow</option>
+              <option>Crane Up</option>
+              <option>Crane Down</option>
+              <option>Handheld</option>
+              <option>Steadicam</option>
+              <option>Drone / Aerial</option>
+              <option>Push In</option>
+              <option>Pull Back</option>
+              <option>Whip Pan</option>
+              <option>Rack Focus</option>
+              <option>Zoom In</option>
+              <option>Zoom Out</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Equipment</label>
+            <select id="f-equip">
+              <option value="">—</option>
+              <option>Tripod</option>
+              <option>Dolly + Track</option>
+              <option>Steadicam</option>
+              <option>Handheld</option>
+              <option>Gimbal</option>
+              <option>Jib / Crane</option>
+              <option>Drone</option>
+              <option>Car Mount</option>
+              <option>Underwater Housing</option>
+              <option>Slider</option>
+              <option>Dutch Head</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Focus</label>
+            <select id="f-focus">
+              <option value="">—</option>
+              <option>Deep Focus</option>
+              <option>Shallow Focus</option>
+              <option>Rack Focus</option>
+              <option>Split Focus</option>
+              <option>Soft / Diffused</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lighting & Sound -->
+      <div class="form-section">
+        <div class="form-section-title">Lighting & Sound</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Lighting Setup</label>
+            <select id="f-light">
+              <option value="">—</option>
+              <option>Natural Light</option>
+              <option>Key + Fill + Back</option>
+              <option>High Key</option>
+              <option>Low Key</option>
+              <option>Rembrandt</option>
+              <option>Butterfly / Paramount</option>
+              <option>Split Lighting</option>
+              <option>Rim / Back Lighting</option>
+              <option>Silhouette</option>
+              <option>Motivated (practical)</option>
+              <option>Bounce / Diffused</option>
+              <option>Hard / Direct</option>
+              <option>Available / No Lighting</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Time of Day / INT-EXT</label>
+            <select id="f-int-ext">
+              <option value="">—</option>
+              <option>INT. — Day</option>
+              <option>INT. — Night</option>
+              <option>EXT. — Day</option>
+              <option>EXT. — Night</option>
+              <option>EXT. — Magic Hour</option>
+              <option>EXT. — Dawn</option>
+              <option>EXT. — Dusk</option>
+              <option>EXT. — Overcast</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Sound</label>
+            <select id="f-sound">
+              <option value="">—</option>
+              <option>Sync Sound</option>
+              <option>MOS (No Sound)</option>
+              <option>ADR</option>
+              <option>Voiceover</option>
+              <option>Wild Track</option>
+              <option>Nat Sound</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>VFX / SFX</label>
+            <input type="text" id="f-vfx" placeholder="e.g. Green screen, explosion">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action & Notes -->
+      <div class="form-section">
+        <div class="form-section-title">Action & Notes</div>
+        <div class="field">
+          <label>General Action / What's Happening</label>
+          <textarea id="f-action" placeholder="Describe what's happening on screen in this shot…"></textarea>
+        </div>
+        <div class="field">
+          <label>Subject / Character in Frame</label>
+          <input type="text" id="f-subject" placeholder="e.g. SARAH, empty hallway, reaction shot">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Est. Duration</label>
+            <input type="text" id="f-duration" placeholder="e.g. 4s, 0:12">
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select id="f-priority">
+              <option value="">—</option>
+              <option>Must Have</option>
+              <option>Preferred</option>
+              <option>Coverage / Optional</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Director Notes</label>
+          <textarea id="f-notes" placeholder="Any specific direction, mood, reference, or blocking notes…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions" id="form-actions">
+      <button class="small-btn" onclick="clearForm()" style="flex:0">Clear</button>
+      <div style="flex:1"></div>
+      <button class="small-btn" onclick="cancelEdit()" id="cancel-btn" style="display:none">Cancel</button>
+      <button class="tb-btn accent" onclick="saveShot()" id="save-btn" style="font-size:12px;padding:8px 18px">＋ Add Shot</button>
+    </div>
+
+    <!-- LIST TAB -->
+    <div id="shot-list-wrap">
+      <div id="shot-list-inner"></div>
+    </div>
+
+    <!-- LOCATIONS TAB -->
+    <div id="locs-wrap" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+      <div style="padding:12px 16px 8px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ghost);">Unique Locations</span>
+        <button class="small-btn" onclick="exportLocationsXLSX()" style="font-size:10px;padding:3px 10px;">Export</button>
+      </div>
+      <div id="locs-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Selection tooltip -->
+<div id="sel-tooltip" onmousedown="tooltipMouseDown(event)">✦ Mark as Shot</div>
+
+<!-- Paste Modal -->
+<div class="overlay" id="paste-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Paste Script Text</h3>
+      <button class="modal-close" onclick="closePasteModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="paste-area" placeholder="Paste your screenplay or script text here…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="small-btn" onclick="closePasteModal()">Cancel</button>
+      <button class="tb-btn accent" onclick="loadPastedText()">Load Script</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let shots = [];
+let nextShotId = 1;
+let selectedColor = 'A';
+let currentSelection = null; // { text, startQuote, endQuote, range }
+let editingId = null;
+let rawText = '';
+
+// PDF.js worker
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const COLOR_MAP = {
+  A: 'var(--shot-A)', B: 'var(--shot-B)', C: 'var(--shot-C)',
+  D: 'var(--shot-D)', E: 'var(--shot-E)'
+};
+const COLOR_HEX = {
+  A: '#c84b2f', B: '#2f7bc8', C: '#2fa882', D: '#9b2fc8', E: '#c8a02f'
+};
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  setupDragDrop();
+  setupSelectionDetection();
+  setupDragHandle();
+});
+
+// ══════════════════════════════════════════════
+// FILE / TEXT LOADING
+// ══════════════════════════════════════════════
+function setupDragDrop() {
+  const zone = document.getElementById('drop-zone');
+  const area = document.getElementById('script-scroll');
+  area.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  area.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  area.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) readFile(file);
+  });
+}
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (file) readFile(file);
+  e.target.value = '';
+}
+
+async function readFile(file) {
+  if (file.name.endsWith('.pdf') || file.type === 'application/pdf') {
+    await readPDF(file);
+  } else {
+    const reader = new FileReader();
+    reader.onload = ev => loadScript(ev.target.result);
+    reader.readAsText(file);
+  }
+}
+
+async function readPDF(file) {
+  if (typeof pdfjsLib === 'undefined') {
+    alert('PDF.js not loaded — please check your internet connection and try again.');
+    return;
+  }
+  const ab = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  let fullText = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    // Group text items by Y position to reconstruct lines
+    const yGroups = {};
+    tc.items.forEach(item => {
+      if (!item.str.trim()) return;
+      const y = Math.round(item.transform[5]);
+      if (!yGroups[y]) yGroups[y] = [];
+      yGroups[y].push({ x: item.transform[4], text: item.str });
+    });
+    const ys = Object.keys(yGroups).map(Number).sort((a, b) => b - a);
+    ys.forEach(y => {
+      const line = yGroups[y].sort((a,b) => a.x - b.x).map(i => i.text).join(' ').trim();
+      if (line) fullText += line + '\n';
+    });
+    fullText += '\n';
+  }
+  loadScript(fullText);
+}
+
+function openPasteModal() { document.getElementById('paste-overlay').classList.add('active'); }
+function closePasteModal() { document.getElementById('paste-overlay').classList.remove('active'); }
+function loadPastedText() {
+  const text = document.getElementById('paste-area').value.trim();
+  if (text) { loadScript(text); closePasteModal(); }
+}
+
+function loadScript(text) {
+  rawText = text;
+
+  let formattedHTML = '';
+
+  // ── FDX (Final Draft XML) ──
+  if (text.includes('<?xml') || text.includes('<FinalDraft')) {
+    formattedHTML = renderFDX(text);
+  } else {
+    // ── Plain text / Fountain ──
+    formattedHTML = renderPlainScript(text);
+  }
+
+  const body = document.getElementById('script-body');
+  body.innerHTML = formattedHTML;
+  document.getElementById('drop-zone').style.display = 'none';
+  body.style.display = 'block';
+  document.getElementById('instruction-bar').style.display = 'block';
+  document.getElementById('instruction-label').textContent = 'Select text, then click "Mark as Shot"';
+  document.getElementById('btn-xlsx').style.display = '';
+  document.getElementById('btn-csv').style.display = '';
+  document.getElementById('btn-locations').style.display = '';
+  reRenderHighlights();
+  updateLocationsPanel();
+}
+
+// ── Render plain text / Fountain as formatted screenplay ──
+function renderPlainScript(text) {
+  const lines = text.split('\n');
+  let html = '';
+  let prevBlank = true;
+  let prevType = '';
+
+  lines.forEach((raw, i) => {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+
+    // Page break indicator (--- or ===)
+    if (/^[-=]{3,}\s*$/.test(trimmed)) {
+      html += `<hr class="sl-page-break">`;
+      prevBlank = true; prevType = '';
+      return;
+    }
+
+    if (!trimmed) {
+      if (prevType && prevType !== 'blank') html += `<div class="sl-blank"></div>`;
+      prevBlank = true; prevType = 'blank';
+      return;
+    }
+
+    // Classify
+    let type = 'action';
+
+    if (/^(INT\.|EXT\.|INT\.\/EXT\.|EXT\.\/INT\.|I\/E\.)\s/i.test(trimmed) ||
+        (/^(INT |EXT )/i.test(trimmed) && trimmed.includes(' - '))) {
+      type = 'scene';
+    } else if (/^(FADE\s*IN\s*:|FADE\s*OUT|FADE\s*TO|CUT\s*TO\s*:|DISSOLVE\s*TO|SMASH\s*CUT|MATCH\s*CUT|IRIS\s*(IN|OUT)|WIPE\s*TO)/i.test(trimmed)) {
+      type = 'transition';
+    } else if (/^\(.*\)$/.test(trimmed) && trimmed.length < 60) {
+      type = 'paren';
+    } else if (prevBlank && /^[A-Z][A-Z0-9 '\.\-\(\)]+$/.test(trimmed) && trimmed.length < 42
+      && !/^(THE|AND|BUT|CUT|ACT|END|PAGE|CONTINUED|CONT|OVER|BACK|TITLE|MONTAGE|SERIES|LATER|CONTINUOUS|INTERCUT)/.test(trimmed)) {
+      type = 'character';
+    } else if (prevType === 'character' || prevType === 'paren' || prevType === 'dialogue') {
+      type = 'dialogue';
+    }
+
+    const esc = escapeHtml(trimmed);
+    if (type === 'scene')      html += `<div class="sl-scene">${esc}</div>`;
+    else if (type === 'action') html += `<div class="sl-action">${esc}</div>`;
+    else if (type === 'character') html += `<div class="sl-character">${esc}</div>`;
+    else if (type === 'paren')  html += `<div class="sl-paren">${esc}</div>`;
+    else if (type === 'dialogue') html += `<div class="sl-dialogue">${esc}</div>`;
+    else if (type === 'transition') html += `<div class="sl-transition">${esc}</div>`;
+
+    prevBlank = false;
+    prevType = type;
+  });
+
+  return html;
+}
+
+// ── Render FDX XML preserving element types ──
+function renderFDX(text) {
+  const parser = new DOMParser();
+  // Strip encoding declaration that trips up browser XML parser
+  const cleaned = text.replace(/^\uFEFF/, '').replace(/<\?xml[^?]*\?>\s*/i, '');
+  const doc = parser.parseFromString('<?xml version="1.0" encoding="UTF-8"?>\n' + cleaned, 'application/xml');
+
+  const typeMap = {
+    'Scene Heading': 'scene', 'Action': 'action', 'Character': 'character',
+    'Parenthetical': 'paren', 'Dialogue': 'dialogue', 'Transition': 'transition',
+    'Shot': 'scene', 'General': 'action', 'Centered': 'transition',
+    'More': '', 'Cont': '',
+  };
+  const cssMap = {
+    scene: 'sl-scene', action: 'sl-action', character: 'sl-character',
+    paren: 'sl-paren', dialogue: 'sl-dialogue', transition: 'sl-transition',
+  };
+
+  let html = '';
+  doc.querySelectorAll('Paragraph').forEach(para => {
+    const fdxType = para.getAttribute('Type') || 'Action';
+    const ourType = typeMap[fdxType];
+    if (ourType === '' || ourType === undefined) return; // skip More/Cont
+
+    // Build text from Text children, preserving bold/italic via inline spans
+    let lineHTML = '';
+    para.querySelectorAll('Text').forEach(t => {
+      const str = escapeHtml(t.textContent);
+      if (!str.trim()) return;
+      const bold = t.getAttribute('Bold') === 'Yes';
+      const italic = t.getAttribute('Italic') === 'Yes';
+      const under = t.getAttribute('Underline') === 'Yes';
+      let s = str;
+      if (bold)   s = `<strong>${s}</strong>`;
+      if (italic) s = `<em>${s}</em>`;
+      if (under)  s = `<u>${s}</u>`;
+      lineHTML += s;
+    });
+
+    if (!lineHTML.trim()) {
+      html += `<div class="sl-blank"></div>`;
+      return;
+    }
+
+    const cls = cssMap[ourType] || 'sl-action';
+    html += `<div class="${cls}">${lineHTML}</div>`;
+  });
+
+  return html || '<div class="sl-action">Could not parse FDX content.</div>';
+}
+
+// ══════════════════════════════════════════════
+// SELECTION
+// ══════════════════════════════════════════════
+function setupSelectionDetection() {
+  document.addEventListener('mouseup', handleMouseUp);
+  // Only hide tip if selection is truly gone and user isn't hovering the tooltip
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      // Small delay so tooltip mousedown can fire first
+      setTimeout(() => {
+        const sel2 = window.getSelection();
+        if (!sel2 || sel2.isCollapsed) hideTip();
+      }, 150);
+    }
+  });
+}
+
+function handleMouseUp(e) {
+  if (e.target.closest('#shot-panel') || e.target.closest('#topbar') || e.target.closest('.overlay')) return;
+  setTimeout(() => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.toString().trim()) { hideTip(); return; }
+    const inScript = sel.anchorNode && document.getElementById('script-body').contains(sel.anchorNode);
+    if (!inScript) { hideTip(); return; }
+    showTip(e.clientX, e.clientY);
+    cacheSelection(sel);
+  }, 10);
+}
+
+function showTip(x, y) {
+  const tip = document.getElementById('sel-tooltip');
+  tip.style.display = 'block';
+  tip.style.left = Math.min(x - 60, window.innerWidth - 180) + 'px';
+  tip.style.top = (y - 46) + 'px';
+}
+function hideTip() { document.getElementById('sel-tooltip').style.display = 'none'; }
+
+function cacheSelection(sel) {
+  const text = sel.toString();
+  if (!text.trim()) return;
+  const words = text.trim().split(/\s+/);
+  const startQ = words.slice(0, 8).join(' ') + (words.length > 8 ? '…' : '');
+  const endQ = words.length > 8 ? '…' + words.slice(-6).join(' ') : '';
+  currentSelection = { text, startQuote: startQ, endQuote: endQ || startQ };
+}
+
+// Called on mousedown of the tooltip — prevents the click from
+// collapsing the selection before we can read it
+function tooltipMouseDown(e) {
+  e.preventDefault(); // stops browser from clearing the selection
+  captureSelection();
+}
+
+function captureSelection() {
+  hideTip();
+  if (!currentSelection || !currentSelection.text.trim()) return;
+  // Populate form
+  const sq = document.getElementById('start-quote');
+  const eq = document.getElementById('end-quote');
+  sq.textContent = currentSelection.startQuote;
+  sq.classList.add('has-text');
+  eq.textContent = currentSelection.endQuote;
+  eq.classList.add('has-text');
+  // Auto-fill scene number from nearest INT/EXT heading
+  const body = document.getElementById('script-body');
+  const bodyText = body.textContent;
+  const idx = bodyText.indexOf(currentSelection.text.substring(0, 30));
+  if (idx > 0) {
+    const before = bodyText.substring(0, idx);
+    const scenes = [...before.matchAll(/^(INT\.|EXT\.|INT\/EXT\.)[^\n]*/gm)];
+    if (scenes.length) {
+      const lastScene = scenes[scenes.length - 1][0].trim();
+      if (!document.getElementById('f-scene').value)
+        document.getElementById('f-scene').value = lastScene.substring(0, 30);
+    }
+  }
+  switchTab('form');
+  document.getElementById('f-name').focus();
+}
+
+// ══════════════════════════════════════════════
+// SHOTS
+// ══════════════════════════════════════════════
+function selectColor(c) {
+  selectedColor = c;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('selected', d.dataset.color === c));
+}
+
+function saveShot() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name && !currentSelection) { alert('Please select script text and give the shot a name.'); return; }
+
+  const shot = {
+    id: editingId || nextShotId++,
+    color: selectedColor,
+    scene: document.getElementById('f-scene').value,
+    shotNum: document.getElementById('f-shot-num').value,
+    name,
+    startQuote: document.getElementById('start-quote').textContent,
+    endQuote: document.getElementById('end-quote').textContent,
+    selectedText: currentSelection ? currentSelection.text : '',
+    shotType: document.getElementById('f-shot-type').value,
+    angle: document.getElementById('f-angle').value,
+    lens: document.getElementById('f-lens').value,
+    move: document.getElementById('f-move').value,
+    equipment: document.getElementById('f-equip').value,
+    focus: document.getElementById('f-focus').value,
+    lighting: document.getElementById('f-light').value,
+    intExt: document.getElementById('f-int-ext').value,
+    sound: document.getElementById('f-sound').value,
+    vfx: document.getElementById('f-vfx').value,
+    action: document.getElementById('f-action').value,
+    subject: document.getElementById('f-subject').value,
+    duration: document.getElementById('f-duration').value,
+    priority: document.getElementById('f-priority').value,
+    notes: document.getElementById('f-notes').value,
+  };
+
+  if (editingId) {
+    const idx = shots.findIndex(s => s.id === editingId);
+    if (idx >= 0) shots[idx] = shot;
+    editingId = null;
+  } else {
+    shots.push(shot);
+  }
+
+  currentSelection = null;
+  clearForm();
+  updateShotList();
+  reRenderHighlights();
+  updateBadge();
+  switchTab('list');
+}
+
+function editShot(id) {
+  const shot = shots.find(s => s.id === id);
+  if (!shot) return;
+  editingId = id;
+  selectColor(shot.color);
+  document.getElementById('f-scene').value = shot.scene;
+  document.getElementById('f-shot-num').value = shot.shotNum;
+  document.getElementById('f-name').value = shot.name;
+  document.getElementById('f-shot-type').value = shot.shotType;
+  document.getElementById('f-angle').value = shot.angle;
+  document.getElementById('f-lens').value = shot.lens;
+  document.getElementById('f-move').value = shot.move;
+  document.getElementById('f-equip').value = shot.equipment;
+  document.getElementById('f-focus').value = shot.focus;
+  document.getElementById('f-light').value = shot.lighting;
+  document.getElementById('f-int-ext').value = shot.intExt;
+  document.getElementById('f-sound').value = shot.sound;
+  document.getElementById('f-vfx').value = shot.vfx;
+  document.getElementById('f-action').value = shot.action;
+  document.getElementById('f-subject').value = shot.subject;
+  document.getElementById('f-duration').value = shot.duration;
+  document.getElementById('f-priority').value = shot.priority;
+  document.getElementById('f-notes').value = shot.notes;
+
+  const sq = document.getElementById('start-quote');
+  const eq = document.getElementById('end-quote');
+  sq.textContent = shot.startQuote;
+  sq.classList.add('has-text');
+  eq.textContent = shot.endQuote;
+  eq.classList.add('has-text');
+
+  currentSelection = { text: shot.selectedText, startQuote: shot.startQuote, endQuote: shot.endQuote };
+
+  document.getElementById('save-btn').textContent = '✓ Update Shot';
+  document.getElementById('cancel-btn').style.display = '';
+  switchTab('form');
+}
+
+function cancelEdit() {
+  editingId = null;
+  clearForm();
+  document.getElementById('save-btn').textContent = '＋ Add Shot';
+  document.getElementById('cancel-btn').style.display = 'none';
+}
+
+function clearForm() {
+  ['f-scene','f-shot-num','f-name','f-shot-type','f-angle','f-lens','f-move',
+   'f-equip','f-focus','f-light','f-int-ext','f-sound','f-vfx','f-action',
+   'f-subject','f-duration','f-priority','f-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const sq = document.getElementById('start-quote');
+  const eq = document.getElementById('end-quote');
+  sq.textContent = 'Select text in the script to set this…';
+  sq.classList.remove('has-text');
+  eq.textContent = 'Select text in the script to set this…';
+  eq.classList.remove('has-text');
+  currentSelection = null;
+  selectColor('A');
+}
+
+// ══════════════════════════════════════════════
+// SHOT LIST UI
+// ══════════════════════════════════════════════
+function updateShotList() {
+  const inner = document.getElementById('shot-list-inner');
+  if (!shots.length) {
+    inner.innerHTML = '<div class="empty-state"><strong>No shots yet</strong>Select text in the script, fill in the form, and add your first shot.</div>';
+    return;
+  }
+  inner.innerHTML = shots.map((s, i) => `
+    <div class="shot-item ${editingId === s.id ? 'active' : ''}" data-id="${s.id}">
+      <div class="shot-item-header">
+        <div class="shot-num-badge" style="background:${COLOR_HEX[s.color]}">${i+1}</div>
+        <div class="shot-title">${s.name || '—'}</div>
+        <button class="shot-del" data-del="${s.id}" title="Delete">✕</button>
+      </div>
+      <div class="shot-item-meta">
+        ${s.scene ? `<span class="meta-pill">${s.scene}</span>` : ''}
+        ${s.shotType ? `<span class="meta-pill">${s.shotType.split('(')[0].trim()}</span>` : ''}
+        ${s.lens ? `<span class="meta-pill">${s.lens}</span>` : ''}
+        ${s.move ? `<span class="meta-pill">${s.move}</span>` : ''}
+        ${s.priority ? `<span class="meta-pill">${s.priority}</span>` : ''}
+      </div>
+      ${s.startQuote && s.startQuote !== 'Select text in the script to set this…'
+        ? `<div class="shot-item-quote">"${s.startQuote}"</div>` : ''}
+    </div>
+  `).join('');
+
+  // Event delegation — one listener handles all clicks inside the list
+  inner.onclick = (e) => {
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) {
+      e.stopPropagation();
+      const id = parseInt(delBtn.dataset.del);
+      if (confirm('Delete this shot?')) {
+        shots = shots.filter(s => s.id !== id);
+        if (editingId === id) { editingId = null; clearForm(); }
+        updateShotList();
+        reRenderHighlights();
+        updateBadge();
+      }
+      return;
+    }
+    const item = e.target.closest('[data-id]');
+    if (item) editShot(parseInt(item.dataset.id));
+  };
+}
+
+function updateBadge() {
+  const badge = document.getElementById('shot-count-badge');
+  badge.textContent = `${shots.length} Shot${shots.length !== 1 ? 's' : ''}`;
+  badge.style.display = shots.length ? '' : 'none';
+}
+
+// ══════════════════════════════════════════════
+// HIGHLIGHTS IN SCRIPT
+// ══════════════════════════════════════════════
+function reRenderHighlights() {
+  const body = document.getElementById('script-body');
+  if (!body || body.style.display === 'none') return;
+
+  const marked = shots.filter(s => s.selectedText && s.selectedText.length > 3);
+
+  // Walk all text-containing divs and apply highlights
+  // First, strip any existing marks by restoring text nodes
+  body.querySelectorAll('mark.shot-mark').forEach(mark => {
+    mark.replaceWith(document.createTextNode(mark.textContent));
+  });
+  // Normalize text nodes
+  body.normalize();
+
+  if (!marked.length) return;
+
+  // For each shot, find the text in the DOM and wrap it
+  marked.forEach((shot, idx) => {
+    const needle = shot.selectedText;
+    if (!needle) return;
+
+    // Walk text nodes across all child divs
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      const pos = val.indexOf(needle);
+      if (pos === -1) continue;
+
+      // Split and wrap
+      const before = val.substring(0, pos);
+      const after = val.substring(pos + needle.length);
+
+      const mark = document.createElement('mark');
+      mark.className = 'shot-mark';
+      mark.style.background = COLOR_HEX[shot.color] + '26';
+      mark.style.borderBottom = `2px solid ${COLOR_HEX[shot.color]}`;
+      mark.dataset.shotNum = idx + 1;
+      mark.dataset.id = shot.id;
+      mark.title = shot.name || '';
+      mark.setAttribute('onclick', `highlightClick(${shot.id})`);
+      mark.textContent = needle;
+
+      const parent = node.parentNode;
+      if (before) parent.insertBefore(document.createTextNode(before), node);
+      parent.insertBefore(mark, node);
+      if (after) parent.insertBefore(document.createTextNode(after), node);
+      parent.removeChild(node);
+      break; // first occurrence only
+    }
+  });
+}
+
+function highlightClick(id) {
+  editShot(id);
+  switchTab('list');
+  setTimeout(() => switchTab('form'), 50);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(str) {
+  return (str||'').replace(/"/g, '&quot;');
+}
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('tab-form').classList.toggle('active', tab === 'form');
+  document.getElementById('tab-list').classList.toggle('active', tab === 'list');
+  document.getElementById('tab-locs').classList.toggle('active', tab === 'locs');
+  document.getElementById('shot-form-wrap').style.display = tab === 'form' ? '' : 'none';
+  document.getElementById('form-actions').style.display = tab === 'form' ? '' : 'none';
+  document.getElementById('shot-list-wrap').style.display = tab === 'list' ? 'flex' : 'none';
+  document.getElementById('locs-wrap').style.display = tab === 'locs' ? 'flex' : 'none';
+  if (tab === 'list') updateShotList();
+  if (tab === 'locs') updateLocationsPanel();
+}
+
+// ══════════════════════════════════════════════
+// EXPORT XLSX
+// ══════════════════════════════════════════════
+function exportXLSX() {
+  if (!shots.length) { alert('No shots to export yet!'); return; }
+
+  const wb = XLSX.utils.book_new();
+
+  // ── Sheet 1: Shot List ──
+  const headers = [
+    '#', 'Scene', 'Shot #', 'Shot Name / Description', 'Subject / Character',
+    'Shot Type', 'Camera Angle', 'Lens', 'Camera Move', 'Equipment', 'Focus',
+    'Lighting Setup', 'INT/EXT & Time', 'Sound', 'VFX / SFX',
+    'General Action', 'Est. Duration', 'Priority', 'Director Notes',
+    'Start Quote', 'End Quote'
+  ];
+
+  const rows = shots.map((s, i) => [
+    i + 1, s.scene, s.shotNum, s.name, s.subject,
+    s.shotType, s.angle, s.lens, s.move, s.equipment, s.focus,
+    s.lighting, s.intExt, s.sound, s.vfx,
+    s.action, s.duration, s.priority, s.notes,
+    s.startQuote, s.endQuote
+  ]);
+
+  const wsData = [headers, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths
+  ws['!cols'] = [
+    {wch:4}, {wch:22}, {wch:8}, {wch:32}, {wch:20},
+    {wch:22}, {wch:16}, {wch:10}, {wch:18}, {wch:16}, {wch:14},
+    {wch:20}, {wch:18}, {wch:14}, {wch:18},
+    {wch:40}, {wch:12}, {wch:14}, {wch:36},
+    {wch:40}, {wch:40}
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Shot List');
+
+  // ── Sheet 2: By Scene ──
+  const sceneGroups = {};
+  shots.forEach(s => {
+    const key = s.scene || 'Unassigned';
+    if (!sceneGroups[key]) sceneGroups[key] = [];
+    sceneGroups[key].push(s);
+  });
+
+  const s2Data = [['Scene', 'Shots', 'Shot Names']];
+  Object.entries(sceneGroups).forEach(([scene, sList]) => {
+    s2Data.push([scene, sList.length, sList.map(s=>s.name).join(' / ')]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(s2Data);
+  ws2['!cols'] = [{wch:22},{wch:8},{wch:60}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'By Scene');
+
+  // ── Sheet 3: Summary ──
+  const s3 = [
+    ['SHOT LIST SUMMARY', ''],
+    ['Generated', new Date().toLocaleString()],
+    ['Total Shots', shots.length],
+    ['', ''],
+    ['Shot Type Breakdown', ''],
+  ];
+  const typeCount = {};
+  shots.forEach(s => { typeCount[s.shotType||'Unspecified'] = (typeCount[s.shotType||'Unspecified']||0)+1; });
+  Object.entries(typeCount).sort((a,b)=>b[1]-a[1]).forEach(([t,c]) => s3.push([t, c]));
+  s3.push(['','']);
+  s3.push(['Priority Breakdown','']);
+  const priCount = {};
+  shots.forEach(s => { priCount[s.priority||'Unspecified'] = (priCount[s.priority||'Unspecified']||0)+1; });
+  Object.entries(priCount).forEach(([t,c]) => s3.push([t,c]));
+
+  const ws3 = XLSX.utils.aoa_to_sheet(s3);
+  ws3['!cols'] = [{wch:28},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Summary');
+
+  XLSX.writeFile(wb, 'shotlist.xlsx');
+}
+
+// ══════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════
+function exportCSV() {
+  if (!shots.length) { alert('No shots to export yet!'); return; }
+  const headers = ['#','Scene','Shot #','Shot Name','Subject','Shot Type','Angle','Lens','Move','Equipment','Focus','Lighting','INT/EXT','Sound','VFX','Action','Duration','Priority','Notes','Start Quote','End Quote'];
+  const rows = shots.map((s,i) => [
+    i+1, s.scene, s.shotNum, s.name, s.subject,
+    s.shotType, s.angle, s.lens, s.move, s.equipment, s.focus,
+    s.lighting, s.intExt, s.sound, s.vfx,
+    s.action, s.duration, s.priority, s.notes,
+    s.startQuote, s.endQuote
+  ].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers.map(h=>`"${h}"`).join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'shotlist.csv';
+  a.click();
+}
+
+// ══════════════════════════════════════════════
+// LOCATIONS
+// ══════════════════════════════════════════════
+function parseSlugLine(line) {
+  const t = line.trim().toUpperCase();
+  const m = t.match(/^(INT\.?\/EXT\.?|EXT\.?\/INT\.?|INT\.?|EXT\.?|I\/E\.?)\s+(.+?)(?:\s*[-–]\s*(.+))?$/);
+  if (!m) return null;
+  return {
+    intExt: m[1].replace(/\./g,'').trim(),
+    location: (m[2]||'').trim(),
+    timeOfDay: (m[3]||'').trim(),
+    full: t
+  };
+}
+
+function getUniqueLocations() {
+  if (!rawText) return [];
+  const seen = {};
+  rawText.split('\n').forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const parsed = parseSlugLine(t);
+    if (!parsed) return;
+    if (!seen[parsed.location]) {
+      seen[parsed.location] = { ...parsed, count: 0, appearances: [] };
+    }
+    seen[parsed.location].count++;
+    if (!seen[parsed.location].appearances.includes(parsed.full)) {
+      seen[parsed.location].appearances.push(parsed.full);
+    }
+  });
+  return Object.values(seen).sort((a,b) => a.location.localeCompare(b.location));
+}
+
+function updateLocationsPanel() {
+  const locs = getUniqueLocations();
+  const el = document.getElementById('locs-list');
+  if (!rawText) {
+    el.innerHTML = '<div class="empty-state"><strong>No script loaded</strong>Upload or paste a script first.</div>';
+    return;
+  }
+  if (locs.length === 0) {
+    el.innerHTML = '<div class="empty-state"><strong>No locations found</strong>No INT./EXT. scene headings detected.</div>';
+    return;
+  }
+  el.innerHTML = locs.map(loc => `
+    <div style="padding:10px 16px;border-bottom:1px solid var(--rule);">
+      <div style="font-family:'Inconsolata',monospace;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:3px;">${loc.location}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span class="meta-pill">${loc.intExt||'?'}</span>
+        ${loc.timeOfDay ? `<span class="meta-pill">${loc.timeOfDay}</span>` : ''}
+        <span class="meta-pill">${loc.count} scene${loc.count!==1?'s':''}</span>
+      </div>
+      ${loc.appearances.length > 1 ? `<div style="font-size:10px;color:var(--ghost);margin-top:4px;font-family:'Inconsolata',monospace;">${loc.appearances.join(' · ')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function exportLocationsXLSX() {
+  const locs = getUniqueLocations();
+  if (!locs.length) { alert('No locations found. Load a script first.'); return; }
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Unique Locations
+  const headers = ['#', 'Location', 'INT/EXT', 'Time of Day', 'Scene Count', 'All Slug Lines'];
+  const rows = locs.map((loc, i) => [
+    i + 1,
+    loc.location,
+    loc.intExt,
+    loc.timeOfDay,
+    loc.count,
+    loc.appearances.join(' | ')
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws['!cols'] = [{wch:4},{wch:36},{wch:10},{wch:16},{wch:12},{wch:60}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Locations');
+
+  // Sheet 2: All Slug Lines (every occurrence, not deduplicated)
+  const allSlugs = [['#','Slug Line','INT/EXT','Location','Time of Day']];
+  let n = 1;
+  rawText.split('\n').forEach(line => {
+    const parsed = parseSlugLine(line.trim());
+    if (parsed) allSlugs.push([n++, parsed.full, parsed.intExt, parsed.location, parsed.timeOfDay]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(allSlugs);
+  ws2['!cols'] = [{wch:4},{wch:50},{wch:10},{wch:36},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'All Scene Headings');
+
+  XLSX.writeFile(wb, 'locations.xlsx');
+}
+
+// ══════════════════════════════════════════════
+// DRAG HANDLE (resize panels)
+// ══════════════════════════════════════════════
+function setupDragHandle() {
+  const handle = document.getElementById('drag-handle');
+  const shotPanel = document.getElementById('shot-panel');
+  let dragging = false, startX = 0, startW = 0;
+
+  handle.addEventListener('mousedown', e => {
+    dragging = true;
+    startX = e.clientX;
+    startW = shotPanel.offsetWidth;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const delta = startX - e.clientX;
+    const newW = Math.max(300, Math.min(600, startW + delta));
+    shotPanel.style.width = newW + 'px';
+  });
+  document.addEventListener('mouseup', () => {
+    dragging = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+}
+
+// Init tab display
+switchTab('form');
+</script>
+</body>
+</html>
